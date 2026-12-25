@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Juegos para la tele</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1424"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0b1424;--panel:#14223a;--line:rgba(255,255,255,.12);--tx:#eef3ff;--mut:#a9b8d6}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#1c3358,#0b1424 60%) fixed;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:40px 24px 60px}
+h1{margin:0;text-align:center;font-size:clamp(34px,5vw,60px);font-weight:900;letter-spacing:.06em;background:linear-gradient(180deg,#ffd36b,#ff9a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);margin:6px 0 26px;font-size:clamp(15px,1.6vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s;outline:none}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#ffd36b;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 3px rgba(255,211,107,.35)}
+.art{height:170px;display:flex;align-items:center;justify-content:center;font-size:92px;background:var(--g)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h2{margin:0;font-size:24px}.body p{margin:0;color:var(--mut);line-height:1.4}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}.meta span{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07)}
+.meta .ok{color:#8ff0b0}.play{margin-top:10px;text-align:center;font-weight:800;padding:10px;border-radius:12px;background:linear-gradient(180deg,#4f8ff7,#2f6fe0)}
+.tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45)}
+.tiles{display:flex;gap:10px}.tiles b{width:54px;height:74px;border-radius:10px;background:#faf4e6;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 5px 0 #c9bfa8,0 8px 14px rgba(0,0,0,.4)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px 0 0}
+.btn{background:#1b2d4b;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;color:inherit;cursor:pointer}.btn:disabled{opacity:.5}
+.note{color:var(--mut);font-size:14px;text-align:center;margin-top:10px}
+@media (max-width:520px){main{padding:24px 14px}.art{height:130px;font-size:72px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>JUEGOS PARA LA TELE</h1>
+  <p class="sub">Abre un juego en la tele y uníos con el móvil escaneando el QR.</p>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><button class="btn" id="saveall">📥 Guardar todos para jugar sin conexión</button><button class="btn" id="inst" hidden>⬇️ Instalar como aplicación</button></div>
+  <p class="note" id="note">Sin internet se puede jugar en la tele con lo guardado; los móviles necesitan conexión.</p>
+</main>
+<script>
+/* lista de juegos: para añadir uno nuevo, añade una entrada aquí */
+const GAMES=[
+  {id:'colonos',url:'Colonos/',name:'Colonos de la Isla',desc:'Construye, comercia y conquista la isla. Mapas aleatorios, 10 expansiones y bots.',players:'3 a 8 jugadores',art:'🏝️',g:'linear-gradient(160deg,#1b80b8,#0d558a 60%,#e6cf98 140%)',cache:'colonos-'},
+  {id:'rumi',url:'Rumi/',name:'Rumi',desc:'Fichas de números y colores: forma escaleras y grupos en la mesa con tu atril en el móvil.',players:'Hasta 8 jugadores',art:'<div class="tiles"><b style="color:#e11d48">7</b><b style="color:#2f7bff">8</b><b style="color:#111">9</b></div>',g:'linear-gradient(160deg,#2b6b4a,#174332)',cache:'rumi'},
+  {id:'cerdito',url:'plantilla-juegos/',name:'Cerdito',desc:'Tira el dado y plántate antes de que salga el 1. Juego de ejemplo de la plantilla.',players:'2 a 8 jugadores',art:'🐷',g:'linear-gradient(160deg,#ff8fb3,#b3426b)',cache:'cerdito-',tag:'Ejemplo'}
+];
+const grid=document.getElementById('grid');
+async function draw(){let keys=[];try{keys=await caches.keys();}catch(e){}
+  grid.innerHTML=GAMES.map(g=>{const off=keys.some(k=>k.toLowerCase().startsWith(g.cache));
+    return `<a class="card" href="${g.url}">${g.tag?`<span class="tag">${g.tag}</span>`:''}<div class="art" style="--g:${g.g}">${g.art}</div><div class="body"><h2>${g.name}</h2><p>${g.desc}</p><div class="meta"><span>👥 ${g.players}</span>${off?'<span class="ok">📴 Guardado sin conexión</span>':''}</div><div class="play">▶ Jugar</div></div></a>`;}).join('');}
+draw();
+/* guardar todos: abre cada juego un momento en segundo plano para que guarde su copia */
+document.getElementById('saveall').onclick=async e=>{const b=e.target;if(!navigator.onLine){alert('Necesitas internet para guardarlos.');return;}b.disabled=true;
+  const sin=[];
+  for(const g of GAMES){b.textContent=`📥 Guardando ${g.name}…`;let before=[];try{before=await caches.keys();}catch(x){}
+    const f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px';f.src=g.url;document.body.appendChild(f);
+    const t0=Date.now();let ok=false;while(Date.now()-t0<45000){await new Promise(r=>setTimeout(r,1500));let keys=[];try{keys=await caches.keys();}catch(x){}
+      const nuevo=keys.some(k=>!before.includes(k)&&!k.startsWith('inicio-'))||keys.some(k=>k.toLowerCase().startsWith(g.cache));
+      if(nuevo&&Date.now()-t0>6000){ok=true;break;}if(!nuevo&&Date.now()-t0>15000&&!(navigator.serviceWorker&&f.contentWindow&&f.contentWindow.navigator.serviceWorker&&f.contentWindow.navigator.serviceWorker.controller))break;}
+    f.remove();if(!ok)sin.push(g.name);await draw();}
+  document.getElementById('note').textContent=sin.length?`Guardados. ${sin.join(' y ')} todavía no tiene${sin.length>1?'n':''} copia sin conexión.`:'Todos guardados en este navegador. Sin internet se juega en la tele; los móviles necesitan conexión.';
+  b.textContent='✅ Guardados';setTimeout(()=>{b.textContent='📥 Guardar todos para jugar sin conexión';b.disabled=false;},4000);};
+let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;document.getElementById('inst').hidden=false;});
+document.getElementById('inst').onclick=()=>{if(ev){ev.prompt();ev=null;document.getElementById('inst').hidden=true;}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>setTimeout(()=>r.update(),8000)).catch(()=>{}));
+</script>
+</body>
+</html>
