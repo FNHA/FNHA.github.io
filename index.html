@@ -32,10 +32,14 @@ h1{margin:0;text-align:center;font-size:clamp(34px,5vw,60px);font-weight:900;let
   <h1>JUEGOS PARA LA TELE</h1>
   <p class="sub">Abre un juego en la tele y uníos con el móvil escaneando el QR.</p>
   <div class="grid" id="grid"></div>
-  <div class="bar"><button class="btn" id="saveall">📥 Guardar todos para jugar sin conexión</button><button class="btn" id="inst" hidden>⬇️ Instalar como aplicación</button></div>
+  <div class="bar"><button class="btn" id="saveall">📥 Guardar todos para jugar sin conexión</button><button class="btn" id="ideas">💡 Ideas de los jugadores</button><button class="btn" id="inst" hidden>⬇️ Instalar como aplicación</button></div>
   <p class="note" id="note">Sin internet se puede jugar en la tele con lo guardado; los móviles necesitan conexión.</p>
 </main>
+<script src="ideas.js"></script>
 <script>
+/* ideas que se dejan al acabar cada partida: todos los juegos las guardan juntas en este navegador */
+const bi=document.getElementById('ideas'),cuentaIdeas=()=>{const n=IDEAS.lee().length;bi.textContent='💡 Ideas de los jugadores'+(n?` (${n})`:'');};cuentaIdeas();addEventListener('storage',cuentaIdeas);addEventListener('pageshow',cuentaIdeas);
+bi.onclick=()=>IDEAS.ver(cuentaIdeas);
 /* lista de juegos: para añadir uno nuevo, añade una entrada aquí */
 const GAMES=[
   {id:'colonos',url:'Colonos/',name:'Colonos de la Isla',desc:'Construye, comercia y conquista la isla. Ocho modos de un toque, 10 expansiones y bots que negocian.',players:'3 a 8 jugadores',art:'🏝️',g:'linear-gradient(160deg,#1b80b8,#0d558a 60%,#e6cf98 140%)',cache:'colonos-'},

@@ -1,5 +1,5 @@
 /* página de inicio: guarda solo sus propios archivos. Cada juego tiene su propia copia sin conexión. */
-const CACHE='inicio-v1',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png'];
+const CACHE='inicio-v2',FILES=['./','index.html','ideas.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png'];
 const MINE=new Set(FILES.map(f=>new URL(f,self.registration.scope).pathname));
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('inicio-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
